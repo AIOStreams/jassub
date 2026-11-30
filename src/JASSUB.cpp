@@ -315,12 +315,20 @@ public:
 
   bool createEvent(emscripten::val obj) {
     if (!track) return false;
-    return setEvent(ass_alloc_event(track), obj);
+    int eid = ass_alloc_event(track);
+    if (eid < 0) return false;
+    readEvent(track->events[eid], obj);
+    return true;
   }
 
   bool setEvent(int index, emscripten::val obj) {
     if (!track || index < 0 || index >= track->n_events) return false;
-    ASS_Event &evt = track->events[index];
+    readEvent(track->events[index], obj);
+    ass_track_events_modified(track, index);
+    return true;
+  }
+
+  void readEvent(ASS_Event &evt, emscripten::val obj) {
     auto read = [&](const char *key) { return obj[key]; };
 
     auto v = read("Start");    if (!v.isUndefined()) evt.Start = v.as<uint32_t>();
@@ -334,7 +342,6 @@ public:
     v = read("Name");          if (!v.isUndefined()) { free(evt.Name); evt.Name = copyString(v); }
     v = read("Text");          if (!v.isUndefined()) { free(evt.Text); evt.Text = copyString(v); }
     v = read("Effect");        if (!v.isUndefined()) { free(evt.Effect); evt.Effect = copyString(v); }
-    return true;
   }
 
   bool createStyle(emscripten::val obj) {
