@@ -325,13 +325,13 @@ export class ASSRenderer {
 
   _fontId = 0
   _allocFonts (uint8s: Uint8Array[]) {
-    // TODO: this should re-draw last frame!
     for (const uint8 of uint8s) {
       const ptr = this._malloc(uint8.byteLength) >>> 0
       self.HEAPU8RAW.set(uint8, ptr)
       this._wasm.addFont('font-' + (this._fontId++), ptr, uint8.byteLength)
     }
     this._wasm.reloadFonts()
+    if (this._lastDrawTime) this._draw(this._lastDrawTime, true)
   }
 
   _resizeCanvas (width: number, height: number, videoWidth: number, videoHeight: number) {
